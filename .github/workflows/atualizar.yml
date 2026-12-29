@@ -1,0 +1,26 @@
+name: Atualizar dados do Transferegov
+
+on:
+  schedule:
+    # Horários em UTC. Rodam antes das 8h, 12h e 17h do Amapá (UTC-3), com folga para atrasos.
+    - cron: "17 9 * * *"
+    - cron: "17 13 * * *"
+    - cron: "17 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 gerar_dados.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add dados.json
+          git commit -m "chore: atualiza dados do Transferegov"
+          git push
